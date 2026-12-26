@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feliz Navidad</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin:0; min-height:100vh; background:linear-gradient(#0b1a3a,#1d3b6e) fixed; color:#fff;
+         font-family:Georgia,serif; text-align:center; padding:20px 16px 40px; }
+  canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:10; }
+  h1 { margin:8px 0; font-size:clamp(2rem,8vw,3rem); color:#ffe9a8; text-shadow:0 0 14px #ffcf5c88; }
+  #regalo { background:none; border:0; cursor:pointer; color:#fff; font:inherit; margin-top:6px; }
+  #regalo svg { width:min(240px,65vw); height:auto; display:block; margin:12vh auto 14px; transition:transform .2s; }
+  #regalo:hover svg { transform:rotate(-5deg) scale(1.08); }
+  #tarjeta { max-width:420px; margin:14px auto; background:#fffaf0; color:#5a1a1a; border:4px double #c62828;
+             border-radius:14px; padding:22px; box-shadow:0 10px 30px #0007; animation:abrir .6s ease; }
+  @keyframes abrir { from{opacity:0; transform:scale(.4)} to{opacity:1; transform:none} }
+  #vMensaje { white-space:pre-wrap; overflow-wrap:anywhere; font-size:1.25rem; line-height:1.5; }
+</style>
+</head>
+<body>
+<canvas id="nieve"></canvas>
+<h1>¡Feliz Navidad!</h1>
+
+<button id="regalo" type="button">
+  <svg viewBox="0 0 100 100" aria-hidden="true">
+    <rect x="15" y="45" width="70" height="50" fill="#c62828"/>
+    <rect x="10" y="32" width="80" height="16" fill="#e53935"/>
+    <rect x="43" y="32" width="14" height="63" fill="#ffd54a"/>
+    <path d="M50 32C20 25 25 0 50 30C75 0 80 25 50 32Z" fill="#ffd54a"/>
+  </svg>
+  <span id="textoRegalo">Toca el regalo para abrirlo</span>
+</button>
+
+<div id="tarjeta" hidden>
+  <p id="vMensaje" contenteditable="true"> Feliz navidad, mi niña. Mi mejor regalo ha sido conocerte, espero poder conocerte aún más, 
+    te mando un beso, Mari, espero verte pronto y dartelo en persona. 
+  </p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+$('regalo').onclick = () => {
+  const t = $('tarjeta');
+  t.hidden = !t.hidden;
+  $('textoRegalo').textContent = t.hidden ? 'Toca el regalo para abrirlo' : 'Toca el regalo para cerrarlo';
+};
+
+const c = $('nieve'), x = c.getContext('2d');
+function ajustar() { c.width = innerWidth; c.height = innerHeight; }
+addEventListener('resize', ajustar); ajustar();
+const colores = ['#ffffff', '#ffffff', '#ffd6e7', '#ff8fb1'];
+const corazones = Array.from({ length:70 }, () => ({
+  x:Math.random(), y:Math.random() * innerHeight, t:6 + Math.random() * 12,
+  v:.4 + Math.random() * 1.1, f:Math.random() * 6, color:colores[Math.random() * 4 | 0]
+}));
+function dibujar() {
+  x.clearRect(0, 0, c.width, c.height);
+  for (const h of corazones) {
+    h.y += h.v; h.f += .02;
+    if (h.y > c.height + 20) { h.y = -20; h.x = Math.random(); }
+    const px = h.x * c.width + Math.sin(h.f) * 20, s = h.t;
+    x.fillStyle = h.color; x.globalAlpha = .85; x.beginPath();
+    x.moveTo(px, h.y + s * .3);
+    x.bezierCurveTo(px, h.y - s * .2, px - s * .6, h.y - s * .2, px - s * .6, h.y + s * .25);
+    x.bezierCurveTo(px - s * .6, h.y + s * .6, px, h.y + s * .8, px, h.y + s);
+    x.bezierCurveTo(px, h.y + s * .8, px + s * .6, h.y + s * .6, px + s * .6, h.y + s * .25);
+    x.bezierCurveTo(px + s * .6, h.y - s * .2, px, h.y - s * .2, px, h.y + s * .3);
+    x.fill();
+  }
+  requestAnimationFrame(dibujar);
+}
+dibujar();
+</script>
+</body>
+</html>
